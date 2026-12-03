@@ -1,0 +1,18 @@
+# Use the host's tailscaled to verify DERP clients instead of the bundled
+# tailscale-relay node. Requires Docker Compose 2.24.4 or later (!reset).
+# Not combinable with compose.peer-relay.yaml.
+services:
+  tailscale-relay: !reset null
+  configure-peer-relay: !reset null
+  derper:
+    depends_on: !reset {}
+    volumes: !override
+      - /run/tailscale:/var/run/tailscale:ro
+      - derper-state:/var/lib/derper
+      - ${DERPER_CERT_DIR:?set DERPER_CERT_DIR in .env}:/certs:ro
+
+secrets: !reset {}
+
+volumes:
+  tailscale-state: !reset null
+  tailscale-run: !reset null

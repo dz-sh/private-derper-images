@@ -111,6 +111,26 @@ this host. If the host is behind NAT, forward `PEER_RELAY_PORT/udp` to it.
 Do not use `203.0.113.10`, a Tailscale IP, a Docker address, or `0.0.0.0` as
 the static endpoint.
 
+### Use the host's tailscaled
+
+If the host is already a tailnet node, DERP can verify clients through the
+host's `tailscaled` instead of running the bundled `tailscale-relay` node:
+
+```dotenv
+COMPOSE_FILE=compose.yaml:compose.host-tailscale.yaml
+```
+
+This mode:
+
+- requires Docker Compose 2.24.4 or later and a host `tailscaled` socket at
+  `/run/tailscale/tailscaled.sock`;
+- starts only `derper`, so no auth key, `secrets/` directory, or `TS_*`
+  variables are needed, and steps 1 and 4 apply to the host node instead;
+- needs the host node to have the verifier grant from step 1 (apply it to the
+  host's tag), otherwise clients outside its view are rejected;
+- cannot be combined with `compose.peer-relay.yaml`. To relay through this
+  host, enable Peer Relay on the host's `tailscaled` directly.
+
 ## 3. Install the certificate
 
 Place the certificate and private key in `DERPER_CERT_DIR`:
@@ -271,7 +291,7 @@ Relay listener settings left in the persistent state.
 
 | Variable | Description |
 |---|---|
-| `COMPOSE_FILE` | `compose.yaml` for DERP only, or `compose.yaml:compose.peer-relay.yaml` to enable Peer Relay |
+| `COMPOSE_FILE` | `compose.yaml` for DERP only, `compose.yaml:compose.peer-relay.yaml` to enable Peer Relay, or `compose.yaml:compose.host-tailscale.yaml` to use the host's tailscaled |
 | `IMAGE_TAG` | Published image tag or channel |
 | `DERPER_HOSTNAME` | DERP TLS hostname and certificate filename prefix |
 | `DERPER_CERT_DIR` | Host directory containing the DERP certificate and key |

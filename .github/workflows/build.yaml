@@ -25,7 +25,12 @@ jobs:
           cp .env.example .env
           mkdir -p certs secrets
           : > secrets/tailscale-authkey
-          docker compose config --quiet
+          for compose_file in \
+            compose.yaml \
+            compose.yaml:compose.peer-relay.yaml \
+            compose.yaml:compose.host-tailscale.yaml; do
+            COMPOSE_FILE="${compose_file}" docker compose config --quiet
+          done
           sh -n scripts/certbot-deploy-derper
           shellcheck scripts/certbot-deploy-derper
 
